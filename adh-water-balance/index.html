@@ -1,0 +1,394 @@
+<!doctype html><html lang="zh-Hant-HK"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light"><title>ADH 與水分平衡｜起因・經過・結果｜課堂互動版 V8</title><style>
+:root{--bg:#edf4fa;--ink:#173452;--muted:#627a94;--line:#d8e7f2;--blue:#188dc8;--teal:#1f83a9;--amber:#d49a35}
+*{box-sizing:border-box}html{color-scheme:light}body{margin:0;background:linear-gradient(145deg,#eaf4fb,#f6f9fc);font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;color:var(--ink);line-height:1.48}
+.app{max-width:1480px;margin:auto;padding:21px clamp(12px,2.3vw,32px) 30px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:0 0 16px}
+.titleline{display:flex;align-items:center;gap:12px}
+.iconmark{width:43px;height:43px;border-radius:13px;background:#194b71;display:grid;place-items:center;font-size:26px}
+h1{font-size:clamp(22px,2vw,29px);margin:0;font-weight:900;letter-spacing:-.035em;line-height:1.2}
+.subtitle{font-size:12px;color:var(--muted);margin:3px 0 0}
+button{font:inherit;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #48b3ea;outline-offset:4px}
+.fullscreen{background:#fff;border:1px solid var(--line);border-radius:11px;padding:9px 14px;color:#37627f;font-size:12px;font-weight:850;white-space:nowrap}
+.fullscreen:hover{background:#edf8ff}
+.panel{background:white;border:1px solid var(--line);border-radius:20px;box-shadow:0 9px 35px #183f6710}
+.slider-panel{padding:16px 23px 14px;margin-bottom:14px}
+.slider-head{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.slider-head label{font-size:17px;font-weight:900}
+.potential-now{padding:5px 12px;border-radius:100px;background:#eaf5fd;color:#167bac;font-size:15px;font-weight:900}
+.slider-range-area{padding:18px 2px 0}
+.water-slider{display:block;appearance:none;-webkit-appearance:none;width:100%;height:17px;border-radius:30px;border:1px solid #c3d9e5;background:linear-gradient(90deg,#eca47a 0%,#d9e4ec 50%,#54b7e0 100%);cursor:ew-resize;outline-offset:7px;margin:0}
+.water-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;height:35px;width:35px;border:5px solid #2588bd;background:white;box-shadow:0 3px 12px #277dae51;border-radius:50%;cursor:grab}
+.water-slider::-moz-range-thumb{height:27px;width:27px;border:5px solid #2588bd;background:white;box-shadow:0 3px 12px #277dae51;border-radius:50%;cursor:grab}
+.slider-ticks{display:flex;justify-content:space-between;gap:6px;margin-top:14px;font-size:12px;font-weight:800;color:#668099}.slider-ticks span:first-child{color:#ba6d42}.slider-ticks span:last-child{color:#1b82b2}
+.signal{display:flex;gap:8px;align-items:center;flex-wrap:wrap;color:#51728b;font-size:13px;font-weight:750;margin:12px 0 0}
+.signal strong{color:#206b92;font-weight:900}.signal .arr{color:#9aaebf}.signal .last{color:#ac6c29}
+.visual-panel{padding:16px 18px 12px}
+.visual-header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.visual-header h2{font-size:17px;line-height:1.35;margin:0;font-weight:900}
+.visual-header .hint{color:#6a8599;font-size:12px}
+.diagram-frame{border:1px solid #e3edf5;border-radius:16px;overflow:hidden;background:linear-gradient(115deg,#f7fcff 0%,#f3f9fe 65%,#fff 100%)}
+.diagram-composite{display:grid;grid-template-columns:minmax(0,1.78fr) minmax(330px,1fr);gap:0;align-items:stretch}
+.diagram-illustration{min-width:0;align-self:center;padding:7px 4px 0 5px}
+svg.kidney{display:block;width:100%;height:auto;min-height:0}
+.zone-label{font-family:inherit;font-weight:850;fill:#334f6d;font-size:17px;text-anchor:middle}
+.zone-sub{font-family:inherit;font-weight:600;fill:#69819b;font-size:13px;text-anchor:middle}
+.diagram-small{font-family:inherit;font-weight:750;fill:#536f87;font-size:13px}
+.cross-dot{fill:#168bd1;stroke:#fff;stroke-width:1.6;filter:drop-shadow(0 1px 3px #138fc73c);animation:cross-flow var(--speed,3s) linear infinite;animation-delay:var(--delay,0s);opacity:0}
+.duct-dot{fill:#4db8e8;opacity:.7;animation:down-flow var(--speed,4s) linear infinite;animation-delay:var(--delay,0s)}
+.urine-dot{fill:#e1a349;stroke:#fff;stroke-width:1;animation:urine-flow var(--speed,2.9s) linear infinite;animation-delay:var(--delay,0s);opacity:0}
+.hormone-dot{fill:#a28be3;stroke:#fff;stroke-width:1.3;animation:hormone-drift 2.8s ease-in-out infinite alternate;animation-delay:var(--delay,0s)}
+@keyframes cross-flow{0%{transform:translateX(-12px);opacity:0}12%{opacity:1}75%{opacity:1}100%{transform:translateX(356px);opacity:0}}
+@keyframes down-flow{from{transform:translateY(-100px)}to{transform:translateY(165px)}}
+@keyframes urine-flow{0%{transform:translateY(-16px);opacity:0}20%{opacity:1}90%{opacity:1}100%{transform:translateY(42px);opacity:0}}
+@keyframes hormone-drift{from{transform:translate(0,1px)}to{transform:translate(-9px,-3px)}}
+.outcome-panel.in-diagram{border-left:2px dashed #cbdce9;border-radius:0;background:linear-gradient(180deg,#fff,#f9fcfe);padding:16px 15px;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:center}
+.outcome-panel.in-diagram::before{content:'→';position:absolute;left:-17px;top:39%;width:32px;height:32px;display:grid;place-items:center;font-size:22px;font-weight:950;background:#e6f5ff;border:2px solid #cae5f6;border-radius:50%;color:#1488c4}
+.fate-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.fate-head h2{font-size:19px;margin:0;font-weight:900}
+.relative-tag{font-size:10px;font-weight:800;border:1px solid var(--line);border-radius:100px;color:#677d94;padding:4px 7px;white-space:nowrap}
+.outcome-panel p{font-size:12px;color:#637a91;margin:5px 0 4px}
+.fate-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.destination{border:1px solid #e0e9f0;background:#f9fcff;border-radius:13px;text-align:center;padding:10px 6px 8px;display:flex;flex-direction:column;align-items:center}
+.destination.urine{background:#fffaf2;border-color:#f1e1ca}
+.destination-label{font-size:12px;font-weight:850;color:#415e79;line-height:1.3}
+.destination.urine .destination-label{color:#9c652b}
+.path-hint{font-size:11px;font-weight:700;line-height:1.2;margin-top:5px;white-space:nowrap}
+.path-hint.blue{color:#147db4}.path-hint.amber{color:#b27b30}
+.jar{height:126px;width:75px;border:3px solid #a9c5d8;border-top:0;border-radius:0 0 13px 13px;position:relative;overflow:hidden;background:linear-gradient(#fafefe,#f3faff);margin:10px auto 7px}
+.jar::after{content:'';position:absolute;left:0;right:0;top:0;height:5px;border-top:3px solid #90b6cf;border-radius:50%}
+.jar.urine-jar{border-color:#d8ba82;background:#fffdf9}.jar.urine-jar::after{border-color:#c8a77c}
+.liquid{position:absolute;bottom:0;left:0;right:0;height:50%;transition:height .12s linear;background:linear-gradient(180deg,#75cbee,#168fd0);border-top:2px solid #39a9e4}
+.urine-jar .liquid{background:linear-gradient(180deg,#ffe59a,#e6aa47);border-top-color:#ecc46a}
+#urineBucketFill{transition:y .14s linear,height .14s linear}
+.liquid::after{content:'';position:absolute;left:-5px;right:-5px;height:7px;top:-3px;background:#ffffff60;border-radius:50%}
+.destination-value{font-size:19px;line-height:1.3;font-weight:950;color:#197ab0}.destination.urine .destination-value{color:#b17a25}
+.split-caption{font-size:11px;color:#72849a;margin:13px 0 6px;display:flex;justify-content:space-between;gap:7px}
+.split-meter{height:15px;border-radius:30px;display:flex;overflow:hidden;background:#f5f8fb;box-shadow:inset 0 0 0 1px #dbe5ed}
+.split-meter .back-blood{background:linear-gradient(90deg,#3ca9e0,#0878ba);width:50%;transition:width .12s linear}.split-meter .stay-urine{background:linear-gradient(90deg,#f2d188,#e4a347);flex:1}
+.split-legend{display:flex;justify-content:space-between;gap:6px;font-size:10.8px;color:#788b9d;font-weight:750;margin-top:5px}
+.live-explanation{border-left:4px solid #2b98c9;margin-top:13px;background:#f1f9fe;border-radius:0 9px 9px 0;padding:9px 10px;font-size:13px;font-weight:850;color:#2a6d94;line-height:1.45}
+.flow-volume-text{color:#a66d24;font-weight:900}
+.legend{display:flex;gap:17px;flex-wrap:wrap;font-size:11px;color:#678095;margin:12px 4px 0}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:10px;height:10px;display:inline-block;border-radius:50%;flex:none}
+.note{font-size:11px;color:#698096;margin:8px 2px 0}
+@media(max-width:1050px){.diagram-composite{grid-template-columns:minmax(0,1.55fr) minmax(300px,1fr)}.visual-panel{padding:12px}.outcome-panel.in-diagram{padding:12px 9px}.jar{height:106px;width:63px}}
+@media(max-width:740px){.app{padding:13px 9px 20px}.visual-panel{padding:9px}.slider-panel{padding:14px 13px}.titleline{gap:8px}.iconmark{height:37px;width:37px}.top{align-items:flex-start}.fullscreen{padding:7px 8px;font-size:11px}.diagram-composite{grid-template-columns:1fr}.diagram-illustration{padding:8px 4px 4px;overflow-x:auto}.diagram-illustration svg{min-width:475px}.outcome-panel.in-diagram{border-left:0;border-top:2px dashed #cbdce9;padding:20px 14px 13px}.outcome-panel.in-diagram::before{top:-17px;left:calc(50% - 16px);transform:rotate(90deg)}.fate-grid{max-width:520px;width:100%;margin:11px auto 0}.jar{height:117px;width:73px}.slider-ticks{font-size:10px}.signal{font-size:12px;gap:5px}.subtitle{font-size:11px}.fate-head h2{font-size:18px}}
+@media(prefers-reduced-motion:reduce){.cross-dot,.duct-dot,.urine-dot,.hormone-dot{animation:none;opacity:.8}.liquid,.split-meter .back-blood,#urineBucketFill{transition:none}}
+@media print{body{background:#fff}.fullscreen{display:none}.app{max-width:none}.panel{box-shadow:none}.diagram-composite{grid-template-columns:minmax(0,1.78fr) minmax(330px,1fr)}}
+
+/* V6: one illustration with the two requested right-side sections */
+.diagram-composite{grid-template-columns:minmax(0,1.5fr) minmax(360px,1fr)}
+.diagram-illustration{display:flex;justify-content:center;align-items:center;padding:12px 8px 3px 8px}
+svg.kidney{width:100%;max-width:675px;max-height:670px;height:auto}
+.side-panel{border-left:2px dashed #cbdfed;background:#ffffffa6;display:flex;flex-direction:column;gap:11px;padding:15px;min-width:0}
+.right-section{border:1px solid #dce9f3;background:#fff;border-radius:14px;padding:14px 15px}
+.right-section h2{font-size:18px;font-weight:900;margin:0}
+.right-section .section-note{font-size:12px;color:#657f95;margin:5px 0 0;line-height:1.55}
+.right-section .fate-grid{margin-top:12px}
+.right-section .jar{height:101px;width:71px;margin:8px auto 5px}
+.right-section .destination{padding:9px 5px 7px}
+.right-section .destination-value{font-size:19px}
+.right-section .split-caption{margin-top:10px}
+.right-section .split-meter{height:13px}
+.right-section .live-explanation{margin-top:11px;font-size:12px;padding:8px 9px}
+.control-section{background:linear-gradient(160deg,#fcfaff,#f7f9ff);border-color:#e2dff1}
+.control-title{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.adh-chip{font-size:14px;font-weight:950;background:#efe8ff;color:#7754b8;border-radius:20px;padding:5px 11px;white-space:nowrap}
+.control-stage{display:flex;align-items:center;gap:11px;border-radius:11px;background:white;border:1px solid #e5e1f0;padding:9px 10px;margin-top:10px}
+.control-stage .stage-symbol{height:37px;width:37px;flex:none;display:grid;place-items:center;border-radius:10px;background:#eee9fc;color:#7853b7;font-size:21px}
+.control-stage .stage-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+.control-stage strong{font-size:13px;color:#344e6b;font-weight:900}
+.control-stage span.stage-value{font-size:13px;color:#7051ad;font-weight:850}
+.control-down{height:15px;line-height:15px;text-align:center;color:#aa91d4;font-size:17px;font-weight:900}
+.adh-meter{height:9px;border-radius:20px;background:#e8e2f6;margin:11px 1px 3px;overflow:hidden}
+.adh-meter-fill{height:100%;width:50%;background:linear-gradient(90deg,#baa4ea,#8054be);transition:width .12s linear;border-radius:20px}
+.control-tip{font-size:11px;color:#74718c;margin:6px 0 0;line-height:1.45}
+.aqp-label{font-family:inherit;font-size:14px;fill:#1779aa;font-weight:900;text-anchor:middle}
+.channel-cue{font-size:13px;font-weight:800;fill:#407f9b;text-anchor:middle}
+@media(max-width:1100px){.diagram-composite{grid-template-columns:minmax(0,1.35fr) minmax(330px,1fr)}.side-panel{padding:9px;gap:8px}.right-section{padding:10px}.right-section .jar{height:83px;width:62px}.right-section h2{font-size:16px}.control-stage{margin-top:7px;padding:7px 8px}.control-stage .stage-symbol{height:30px;width:30px}}
+@media(max-width:760px){.diagram-composite{grid-template-columns:1fr}.diagram-illustration{display:block;padding:5px 2px;overflow-x:auto}.diagram-illustration svg{min-width:485px;max-width:none;max-height:none}.side-panel{border-left:0;border-top:2px dashed #cbdfed;padding:11px}.right-section{padding:12px}.right-section .jar{height:110px;width:70px}.control-stage{margin-top:9px}.visual-panel{padding:10px}.legend{margin-top:10px}}
+@media print{.diagram-composite{grid-template-columns:minmax(0,1.5fr) minmax(350px,1fr)}}
+
+/* V7: prominent cause → mechanism → outcome labels, with cause upper right */
+.diagram-illustration{flex-direction:column;justify-content:flex-start;align-items:stretch;padding:13px 11px 4px}
+.diagram-illustration svg.kidney{align-self:center;max-width:660px}
+.right-section{min-width:0}
+.phase-heading{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:52px;padding-bottom:9px;margin-bottom:9px;border-bottom:1px solid #e2eaf1}
+.phase-heading-main{display:flex;align-items:center;gap:9px;min-width:0}
+.phase-heading h2{font-size:31px;letter-spacing:.035em;line-height:1.1;font-weight:950;margin:0}
+.phase-index{font-size:12px;letter-spacing:.02em;font-weight:950;padding:6px 7px;border-radius:8px;background:#eef4fa;color:#65839a;line-height:1}
+.phase-caption{font-size:12px;font-weight:850;color:#72899e;text-align:right;line-height:1.3}
+.phase-cause h2{color:#7451b3}.phase-cause .phase-index{background:#efe7fc;color:#7850bd}
+.phase-process h2{color:#187fb3}.phase-process .phase-index{background:#e2f3fc;color:#1688be}
+.phase-result h2{color:#a7752c}.phase-result .phase-index{background:#fff1d7;color:#ac7a30}
+.control-title h3,.fate-head h3{font-size:15px;font-weight:900;margin:0;color:#315574;line-height:1.3}
+.control-title{padding-bottom:1px}
+.control-section{order:0}.water-section{order:1}
+@media(max-width:1100px){.phase-heading{min-height:45px;margin-bottom:7px;padding-bottom:7px}.phase-heading h2{font-size:27px}.phase-caption{font-size:11px}.diagram-illustration{padding:10px 7px 2px}}
+@media(max-width:760px){.diagram-illustration{padding:8px 6px 4px}.phase-heading{margin:0 3px 7px}.phase-heading h2{font-size:28px}.side-panel{gap:10px}.right-section{padding:12px}}
+@media print{.phase-heading h2{font-size:28px}}
+
+/* V8: one slider, one causal chain, one teaching-mode toggle */
+.causal-strip{display:flex;align-items:stretch;gap:7px;flex-wrap:wrap;margin-top:16px;padding-top:12px;border-top:1px solid #e8eff5}
+.causal-node{display:flex;align-items:center;justify-content:center;flex:1 1 126px;min-width:0;gap:5px;min-height:43px;padding:8px 7px;background:#f3f8fc;border:1px solid #dfeef7;border-radius:10px;text-align:center;font-size:clamp(11px,1vw,14px);font-weight:850;color:#245c81}
+.causal-node.result-node{background:#fff5e5;border-color:#f4dfbd;color:#a26a22}
+.causal-arrow{display:grid;place-items:center;flex:0 0 10px;font-weight:900;color:#7f9cb2}
+.causal-node .change{font-size:17px;font-weight:950}
+.causal-node .unknown{color:#a47a38}
+.teaching-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px;flex-wrap:wrap}
+.teaching-toolbar .visual-header{margin:0;flex:1 1 360px}
+.predict-toggle{display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap;background:#fff;border:2px solid #d6bb7b;border-radius:12px;padding:9px 13px;font-size:14px;font-weight:900;color:#94621f;box-shadow:0 2px 6px #a77d2014}
+.predict-toggle:hover{background:#fff7e6}
+.predict-toggle[aria-pressed="true"]{background:#a8712c;border-color:#a8712c;color:#fff}
+.water-section{position:relative;overflow:hidden}
+.prediction-overlay{display:none;position:absolute;z-index:5;inset:68px 8px 8px;border-radius:12px;padding:22px;text-align:center;align-items:center;justify-content:center;align-content:center;gap:12px;background:#fffdf9f2;border:2px dashed #debb79;box-shadow:0 8px 18px #86621e18}
+.prediction-overlay .question-mark{font-size:44px;font-weight:900;line-height:1;color:#b78129}
+.prediction-overlay h3{font-size:20px;color:#8c5c20;margin:0;font-weight:950}
+.prediction-overlay p{font-size:13px;color:#6a6470;margin:0;max-width:340px;line-height:1.65}
+.reveal-btn{background:#217cad;color:white;border:0;border-radius:10px;padding:12px 16px;font-size:15px;font-weight:900}
+.reveal-btn:hover{background:#165c85}
+.predicting .prediction-overlay{display:grid}
+.predicting .reveal-area{visibility:hidden}
+.predicting #urineBucketFill,.predicting #urineBucketAmount,.predicting #diagramRemaining{opacity:0}
+.predicting #crossGroup{opacity:0}
+.predicting #urineGroup{opacity:0}
+.predicting .bottom-outcome{opacity:.3}
+.predicting .bucket-prediction{display:block}
+.bucket-prediction{display:none;font-size:21px;fill:#aa772a;font-weight:950;text-anchor:middle}
+.water-counter{margin-top:6px;text-align:center;color:#487c9d;font-size:12px;font-weight:750}
+.predicting .water-counter{visibility:hidden}
+@media(max-width:820px){.causal-strip{gap:4px}.causal-node{flex:1 1 28%;font-size:11px;min-height:36px}.causal-arrow{flex:0 0 8px}.teaching-toolbar{gap:8px}.predict-toggle{width:100%}.prediction-overlay{inset:65px 7px 7px;padding:12px}.prediction-overlay .question-mark{font-size:30px}.prediction-overlay h3{font-size:17px}}
+@media(prefers-reduced-motion:reduce){.predict-toggle,.water-slider{scroll-behavior:auto}}
+@media print{.prediction-overlay{display:none!important}.reveal-area{visibility:visible!important}.causal-strip{flex-wrap:nowrap}.predict-toggle{display:none}}
+</style></head><body><main class="app">
+<header class="top"><div class="titleline"><div class="iconmark" aria-hidden="true">💧</div><div><h1>ADH 與水分平衡</h1><p class="subtitle">拖動血液水勢滑桿，觀察集尿管如何改變水重吸收及尿液量</p></div></div><button id="fullscreenBtn" class="fullscreen" type="button">⛶ 全螢幕</button></header>
+<section class="panel slider-panel" aria-label="血液水勢控制"><div class="slider-head"><label for="bloodWaterPotential">血液水勢</label><output class="potential-now" id="potentialLabel" for="bloodWaterPotential">低於正常 ↓</output></div><div class="slider-range-area"><input class="water-slider" id="bloodWaterPotential" type="range" min="-100" max="100" step="1" value="-65"><div class="slider-ticks" aria-hidden="true"><span>← 低於正常（較濃）</span><span>正常</span><span>高於正常（較稀） →</span></div></div>
+<div class="causal-strip" id="causalStrip" aria-label="由血液水勢到尿液量的五步因果關係" aria-live="polite">
+<span class="causal-node" id="causeWater">血液水勢 <span class="change">↓</span></span><span class="causal-arrow" aria-hidden="true">→</span>
+<span class="causal-node" id="causeAdh">ADH <span class="change">↑</span></span><span class="causal-arrow" aria-hidden="true">→</span>
+<span class="causal-node" id="causePerm">透水性 <span class="change">↑</span></span><span class="causal-arrow" aria-hidden="true">→</span>
+<span class="causal-node" id="causeReabs">重吸收 <span class="change">↑</span></span><span class="causal-arrow" aria-hidden="true">→</span>
+<span class="causal-node result-node" id="causeUrine">尿液量 <span class="change">↓</span></span>
+</div></section>
+<section class="panel visual-panel" aria-label="集尿管水分重吸收與尿液量整合互動圖"><div class="teaching-toolbar"><div class="visual-header"><h2>集尿管內的水去了哪裏？</h2><span class="hint">每批 24 粒水，追蹤兩條去向（僅教學示意）</span></div><button class="predict-toggle" id="predictBtn" aria-pressed="false" type="button">🎯 先預測尿量</button></div><div class="diagram-frame" id="animationRegion"><div class="diagram-composite">
+<div class="diagram-illustration">
+<div class="phase-heading phase-process"><div class="phase-heading-main"><span class="phase-index">02</span><h2>經過</h2></div><span class="phase-caption">集尿管水重吸收</span></div>
+<svg aria-labelledby="kidneyTitle kidneyDesc" class="kidney" id="kidneySvg" role="img" viewBox="0 0 640 607">
+<title id="kidneyTitle">集尿管水重吸收、微血管及尿液桶動畫</title>
+<desc id="kidneyDesc">同一批24粒示意水粒子由集尿管管腔出發，其中一部分穿過水通道蛋白、經附近空間進入微血管，餘下沿集尿管向下進入尿液桶。比例只是教學示意，不代表人體的實際數值。</desc>
+<defs>
+<pattern height="17" id="mildDot" patternUnits="userSpaceOnUse" width="17"><circle cx="4" cy="4" fill="#c7dcea" opacity=".45" r="1.5"/></pattern>
+<linearGradient id="tubeFill" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#d8f3ff"/><stop offset=".84" stop-color="#bce7fc"/><stop offset="1" stop-color="#d6f0ff"/></linearGradient>
+<linearGradient id="vesselFill" x1="0" x2="1" y1="0" y2="0"><stop stop-color="#f8d1d0"/><stop offset="1" stop-color="#fff0ec"/></linearGradient>
+<linearGradient id="bucketWaterGradient" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffe49b"/><stop offset="1" stop-color="#dda13b"/></linearGradient>
+<clipPath id="bucketInsideClip"><path d="M 121 478 H 267 L 255 556 Q 254 561 248 561 H 142 Q 136 561 135 556 Z"/></clipPath>
+<clipPath id="ductClip"><rect x="69" y="94" width="234" height="295" rx="18"/></clipPath>
+</defs>
+<text class="zone-label" x="185" y="29">集尿管管腔</text>
+<text class="zone-sub" x="185" y="51">腎小球濾液</text>
+<text class="zone-label" x="511" y="29">微血管</text>
+<text class="zone-sub" x="511" y="51">血液</text>
+<rect x="55" y="82" width="538" height="315" rx="17" fill="#f7fbff"/>
+<rect x="314" y="94" width="125" height="294" fill="#eff8fc" opacity=".93"/>
+<rect x="314" y="94" width="125" height="294" fill="url(#mildDot)"/>
+<!-- 集尿管以及腎小球濾液 -->
+<rect x="65" y="92" width="244" height="302" rx="19" fill="url(#tubeFill)" stroke="#4d9ac2" stroke-width="4"/>
+<path d="M 73 117 H 302" stroke="#fff" opacity=".65" stroke-width="2" stroke-dasharray="3 10"/>
+<g id="lumenDots" clip-path="url(#ductClip)"></g>
+<!-- 旁邊的微血管（與集尿管的距離縮短） -->
+<rect x="439" y="92" width="126" height="302" rx="23" fill="url(#vesselFill)" stroke="#d98d8a" stroke-width="4"/>
+<g opacity=".6" fill="#de8983"><ellipse cx="468" cy="145" rx="18" ry="9"/><ellipse cx="526" cy="214" rx="22" ry="9"/><ellipse cx="476" cy="290" rx="20" ry="9"/><ellipse cx="523" cy="361" rx="21" ry="9"/></g>
+<g id="adhGroup"></g>
+<!-- 集尿管上皮細胞的水通道（粒子必須從通道中穿過） -->
+<rect x="297" y="93" width="17" height="299" fill="#2d77a4" opacity=".28"/>
+<g id="channelGroup"></g>
+<g id="crossGroup"></g>
+<text x="371" y="192" font-size="15" fill="#157bb3" text-anchor="middle" font-weight="900">水重吸收 →</text>
+<path d="M 330 211 H 420 M 409 202 L 420 211 L 409 220" fill="none" stroke="#38a5d4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity=".75"/>
+<path d="M 320 392 L 329 413 L 345 413" stroke="#167eb8" stroke-width="1.8" fill="none"/>
+<text x="393" y="418" class="aqp-label">水通道蛋白</text>
+<text x="393" y="435" class="channel-cue">水從通道穿過</text>
+<!-- 留在集尿管中的水繼續向下形成尿液 -->
+<rect x="83" y="306" width="191" height="70" rx="10" fill="white" stroke="#e1eaf0"/>
+<text x="178" y="329" font-size="13" font-weight="750" fill="#6a8299" text-anchor="middle">留在集尿管的水</text>
+<text id="diagramRemaining" x="178" y="357" font-size="22" font-weight="950" fill="#af762d" text-anchor="middle">較少</text>
+<path d="M 136 393 V 420 Q 136 431 151 431 H 217 Q 231 431 231 420 V 393" fill="#e7f5fc" stroke="#6da8cc" stroke-width="4"/>
+<path d="M 185 433 V 471" stroke="#e1b65f" stroke-width="3" stroke-dasharray="5 6" stroke-linecap="round"/>
+<g id="urineGroup"></g>
+<!-- 尿液桶就在集尿管下方 -->
+<g id="urineBucket" role="img" aria-label="集尿管下方的尿液桶，水位隨血液水勢改變">
+<path d="M 112 471 H 278 L 264 561 Q 263 568 252 568 H 140 Q 129 568 128 561 Z" fill="#fff7e8" stroke="#c59b58" stroke-width="4"/>
+<g clip-path="url(#bucketInsideClip)"><rect id="urineBucketFill" x="116" y="560" width="160" height="0" fill="url(#bucketWaterGradient)"/></g>
+<ellipse cx="195" cy="472" rx="83" ry="9" fill="#fff9eb" stroke="#c59b58" stroke-width="3"/>
+<path d="M 135 497 H 153 M 137 516 H 153 M 140 535 H 153" stroke="#be9c63" stroke-width="2" opacity=".75"/>
+<text x="195" y="590" font-size="17" font-weight="900" fill="#936722" text-anchor="middle">尿液量</text>
+<text id="urineBucketAmount" x="195" y="606" font-size="18" font-weight="950" fill="#b17825" text-anchor="middle">較少</text>
+<text id="bucketPrediction" class="bucket-prediction" x="195" y="530">?</text>
+</g>
+</svg>
+<div class="water-counter" id="particleCounter">同一批 24 粒水：藍色重吸收、橙色形成尿液</div>
+</div>
+<aside aria-label="起因及結果" class="side-panel"><section class="right-section control-section" aria-label="下丘腦及腦下垂體反應">
+<div class="phase-heading phase-cause"><div class="phase-heading-main"><span class="phase-index">01</span><h2>起因</h2></div><span class="phase-caption">下丘腦・腦下垂體・ADH</span></div>
+<div class="control-title"><h3>下丘腦及腦下垂體的反應</h3><strong class="adh-chip" id="adhChange">ADH ↑</strong></div>
+<div class="control-stage"><span class="stage-symbol" aria-hidden="true">🧠</span><div class="stage-copy"><strong>下丘腦（感受器）</strong><span class="stage-value" id="hypothalamusResponse">偵測血液水勢下降</span></div></div>
+<div class="control-down" aria-hidden="true">↓</div>
+<div class="control-stage"><span class="stage-symbol" aria-hidden="true">💜</span><div class="stage-copy"><strong>腦下垂體後葉</strong><span class="stage-value" id="pituitaryResponse">釋放更多 ADH 進入血液</span></div></div>
+<div class="adh-meter" aria-label="ADH 水平示意"><div class="adh-meter-fill" id="adhFill"></div></div>
+<p class="control-tip" id="endocrineSummary">ADH 進入血液後作用於集尿管，使更多水通道蛋白插入細胞膜。</p>
+</section>
+<section class="right-section water-section" aria-label="水的兩個去向">
+<div class="phase-heading phase-result"><div class="phase-heading-main"><span class="phase-index">03</span><h2>結果</h2></div><span class="phase-caption">水的兩個去向</span></div>
+<div class="reveal-area" id="revealArea"><div class="fate-head"><h3>水的兩個去向</h3><span class="relative-tag">同步變化</span></div>
+<p class="section-note">水穿過集尿管壁的水通道後被重吸收回血液；其餘水形成尿液。</p>
+<div class="fate-grid">
+<div class="destination"><div class="destination-label">↗ 重吸收回血液</div><span class="path-hint blue">經水通道蛋白</span><div aria-hidden="true" class="jar"><div class="liquid" id="reabsLiquid"></div></div><strong class="destination-value" id="reabsAmount">較少</strong></div>
+<div class="destination urine"><div class="destination-label">↘ 留下形成尿液</div><span class="path-hint amber">流入下方尿液桶</span><div aria-hidden="true" class="jar urine-jar"><div class="liquid" id="urineLiquid"></div></div><strong class="destination-value" id="urineAmount">較多</strong></div>
+</div>
+<div class="split-caption"><span>水的兩個去向（相對示意）</span><span>同一基準</span></div>
+<div aria-label="水重吸收與留在尿液的相對比例" class="split-meter" id="splitMeter" role="img"><div class="back-blood" id="reabsFraction"></div><div class="stay-urine"></div></div>
+<div class="split-legend"><span>■ 藍色：重吸收</span><span>■ 金色：形成尿液</span></div>
+<div aria-live="polite" class="live-explanation" id="liveExplanation"></div></div>
+<div class="prediction-overlay" id="predictionOverlay" role="group" aria-label="課堂預測尿液量" aria-hidden="true">
+<div class="question-mark">?</div><h3>你預測尿液量會點變？</h3>
+<p>先觀察血液水勢、ADH 及水通道蛋白。說出答案和原因，再揭曉水粒子真正的去向。</p>
+<button class="reveal-btn" id="revealBtn" type="button">👀 顯示結果</button></div>
+</section>
+</aside>
+</div></div><div class="legend" aria-label="圖例"><span><i style="background:#168bd1"></i>藍點：重吸收回血液的水</span><span><i style="background:#a28be3"></i>紫點：ADH</span><span><i style="background:#e1a349"></i>橙點：留在尿液的水</span></div><p class="note">* 示意模型：每批 24 粒水分往兩個去向，藍色粒子經水通道蛋白、再經周圍空間進入微血管；橙色粒子留在管腔流入尿液桶。比例、水位及移動速度均為教學示意，並非人體實測數值。</p></section>
+</main><script>(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const ns='http://www.w3.org/2000/svg';
+const make=(tag,attrs={})=>{const el=document.createElementNS(ns,tag);for(const [key,value] of Object.entries(attrs))el.setAttribute(key,String(value));return el;};
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const BATCH_SIZE=24;
+let waterPotential=-65;
+let isPredicting=false;
+let lastPredictionState=null;
+let lastAnimationKey='';
+// Continuous illustrative response only, not quantitative physiology.
+const absorption=()=>.5-.37*waterPotential/100;
+const trend=(value,type)=>Math.abs(value)<13?'一般水平':type==='return'?(value>0?(value>=64?'很少':'較少'):(value<=-64?'很多':'較多')):(value>0?(value>=64?'很多':'較多'):(value<=-64?'很少':'較少'));
+const potentialDescription=()=>waterPotential>=62?'明顯高於正常 ↑↑':waterPotential>=13?'高於正常 ↑':waterPotential<=-62?'明顯低於正常 ↓↓':waterPotential<=-13?'低於正常 ↓':'接近正常 ↔';
+function makeChannels(number){
+ const group=$('channelGroup');group.replaceChildren();
+ const positions=[];
+ for(let i=0;i<number;i++){
+  const y=119+i*238/Math.max(1,number-1);positions.push(y);
+  group.appendChild(make('rect',{x:291,y:y-9,width:29,height:18,rx:7,fill:'#f8fcff',stroke:'#087bb8','stroke-width':2.8}));
+  group.appendChild(make('path',{d:`M 296 ${y} H 315`,stroke:'#7bd0f1','stroke-width':5.5,'stroke-linecap':'round'}));
+ }
+ return positions;
+}
+function movingDot(path,kind,i){
+ const dur=7.3+(i%3)*.28;
+ const begin=-(i+.4)*7.5/BATCH_SIZE;
+ const dot=make('circle',{r:kind==='return'?5.7:5.5,fill:kind==='return'?'#168bd1':'#e1a349',stroke:'#fff','stroke-width':1.5,'aria-hidden':'true'});
+ dot.appendChild(make('animateMotion',{path,dur:`${dur.toFixed(2)}s`,begin:`${begin.toFixed(2)}s`,repeatCount:'indefinite',calcMode:'linear'}));
+ dot.appendChild(make('animate',{attributeName:'opacity',values:'0;1;1;1;0',keyTimes:'0;0.06;0.75;0.92;1',dur:`${dur.toFixed(2)}s`,begin:`${begin.toFixed(2)}s`,repeatCount:'indefinite'}));
+ return dot;
+}
+function drawWaterBatch(returnCount,channelPositions){
+ const group=$('crossGroup');group.replaceChildren();
+ let reabsIndex=0,urineIndex=0;
+ // 24 water droplets share the same initial lumen. Each is assigned exactly one fate.
+ // Returning: crosses a visible channel (x291–320), travels through the short gap, enters the vessel at x439.
+ // Remaining: follows the duct vertically, then exits into the urine bucket (x185, y490+).
+ // Alternate destination ordering to avoid clustering in time.
+ for(let i=0;i<BATCH_SIZE;i++){
+  const isReturn=((i*7)%BATCH_SIZE)<returnCount;
+  if(isReturn){
+   const y=channelPositions[(reabsIndex*5)%channelPositions.length];
+   const x=126+(reabsIndex%4)*22;
+   const startY=115+(reabsIndex%5)*17;
+   const path=`M ${x} ${startY} Q 218 ${y} 273 ${y} L 299 ${y} L 317 ${y} L 359 ${y+1} L 451 ${y+1}`;
+   group.appendChild(movingDot(path,'return',i));reabsIndex++;
+  }else{
+   const x=145+(urineIndex%5)*17;
+   const y=116+(urineIndex%4)*12;
+   const path=`M ${x} ${y} Q ${x+4} 248 183 342 L 183 393 L 183 425 L 185 472 L 195 519`;
+   group.appendChild(movingDot(path,'urine',i));urineIndex++;
+  }
+ }
+}
+function drawStaticParticles(groupId,count,create){const group=$(groupId);if(group.childElementCount===count)return;group.replaceChildren();for(let i=0;i<count;i++)group.appendChild(create(i));}
+function setChain(id,label,arrow,hidden){$(id).innerHTML=`${label} <span class="change ${hidden?'unknown':''}">${hidden?'?':arrow}</span>`;}
+function updatePrediction(){
+ // Restart the visible SMIL water journeys when the teacher reveals the answer.
+ if(lastPredictionState!==isPredicting){
+  const svg=$('kidneySvg');
+  try{
+   if(isPredicting&&typeof svg.pauseAnimations==='function')svg.pauseAnimations();
+   if(!isPredicting){
+    if(typeof svg.setCurrentTime==='function')svg.setCurrentTime(0);
+    if(typeof svg.unpauseAnimations==='function')svg.unpauseAnimations();
+   }
+  }catch(_err){}
+  lastPredictionState=isPredicting;
+ }
+ $('animationRegion').classList.toggle('predicting',isPredicting);
+ $('predictBtn').setAttribute('aria-pressed',String(isPredicting));
+ $('predictBtn').textContent=isPredicting?'👀 顯示結果':'🎯 先預測尿量';
+ $('predictionOverlay').setAttribute('aria-hidden',String(!isPredicting));
+ $('revealArea').setAttribute('aria-hidden',String(isPredicting));
+ // Hide actual flow and result in prediction mode; the channel number remains visible.
+ $('crossGroup').style.visibility=isPredicting?'hidden':'visible';
+ $('urineGroup').style.visibility='hidden';
+ $('urineBucketFill').style.visibility=isPredicting?'hidden':'visible';
+ $('urineBucketAmount').style.visibility=isPredicting?'hidden':'visible';
+ $('diagramRemaining').style.visibility=isPredicting?'hidden':'visible';
+ $('bucketPrediction').style.visibility=isPredicting?'visible':'hidden';
+ const high=waterPotential>12,low=waterPotential< -12;
+ setChain('causeReabs','重吸收',high?'↓':low?'↑':'↔',isPredicting);
+ setChain('causeUrine','尿液量',high?'↑':low?'↓':'↔',isPredicting);
+}
+function draw(){
+ const returning=absorption(),remaining=1-returning;
+ const high=waterPotential>12,low=waterPotential< -12;
+ const sig=high?'↓':low?'↑':'↔';
+ const reverse=high?'↑':low?'↓':'↔';
+ $('bloodWaterPotential').setAttribute('aria-valuetext',`${potentialDescription()}，ADH ${sig}，尿量 ${isPredicting?'待預測':reverse}`);
+ $('potentialLabel').textContent=potentialDescription();
+ setChain('causeWater','血液水勢',high?'↑':low?'↓':'↔');
+ setChain('causeAdh','ADH',sig);
+ setChain('causePerm','透水性',sig);
+ $('diagramRemaining').textContent=trend(waterPotential,'urine');
+ $('reabsLiquid').style.height=`${(returning*100).toFixed(1)}%`;
+ $('urineLiquid').style.height=`${(remaining*100).toFixed(1)}%`;
+ $('reabsAmount').textContent=trend(waterPotential,'return');
+ $('urineAmount').textContent=trend(waterPotential,'urine');
+ const bucketHeight=Math.round(80*remaining);
+ $('urineBucketFill').setAttribute('height',String(bucketHeight));
+ $('urineBucketFill').setAttribute('y',String(560-bucketHeight));
+ $('urineBucketAmount').textContent=trend(waterPotential,'urine');
+ $('reabsFraction').style.width=`${Math.round(returning*100)}%`;
+ $('splitMeter').setAttribute('aria-label',`示意：${trend(waterPotential,'return')}水重吸收，${trend(waterPotential,'urine')}水形成尿液`);
+ $('liveExplanation').innerHTML=high?'水通透性下降 → 重吸收減少 → <span class="flow-volume-text">尿液量增加 ↑</span>':low?'水通透性上升 → 重吸收增加 → <span class="flow-volume-text">尿液量減少 ↓</span>':'正常水勢：水重吸收與尿液量接近基準。';
+ $('adhChange').textContent=`ADH ${sig}`;
+ $('hypothalamusResponse').textContent=high?'偵測血液水勢上升':low?'偵測血液水勢下降':'偵測血液水勢接近正常';
+ $('pituitaryResponse').textContent=high?'減少釋放 ADH 至血液':low?'增加釋放 ADH 至血液':'維持正常水平的 ADH 釋放';
+ $('adhFill').style.width=`${Math.round(returning*88+6)}%`;
+ $('endocrineSummary').textContent=high?'ADH 減少 → 較少水通道蛋白插入集尿管細胞膜。':low?'ADH 增加 → 更多水通道蛋白插入集尿管細胞膜。':'ADH 調節水通道蛋白的數量，控制水重吸收。';
+ const channelCount=Math.round(1+returning*13);
+ const returnCount=Math.round(BATCH_SIZE*returning);
+ const animationKey=channelCount+'|'+returnCount;
+ if(animationKey!==lastAnimationKey){
+  const positions=makeChannels(channelCount);
+  drawWaterBatch(returnCount,positions);
+  lastAnimationKey=animationKey;
+ }
+ $('particleCounter').textContent=`同一批 ${BATCH_SIZE} 粒示意水：${returnCount} 粒重吸收｜${BATCH_SIZE-returnCount} 粒進入尿液桶`;
+ // Do not show separate unaccounted water dots: the moving batch is the whole illustration.
+ $('lumenDots').replaceChildren();
+ $('urineGroup').replaceChildren();
+ drawStaticParticles('adhGroup',Math.round(1+returning*9),i=>make('circle',{cx:477+(i%3)*20,cy:121+Math.floor(i/3)*52,r:5.5,class:'hormone-dot',style:`--delay:${(-.3*i).toFixed(2)}s`}));
+ updatePrediction();
+}
+$('bloodWaterPotential').addEventListener('input',e=>{waterPotential=clamp(Number(e.target.value),-100,100);draw();});
+const togglePrediction=()=>{isPredicting=!isPredicting;draw();};
+$('predictBtn').addEventListener('click',togglePrediction);
+$('revealBtn').addEventListener('click',()=>{isPredicting=false;draw();});
+$('fullscreenBtn').addEventListener('click',async()=>{try{if(document.fullscreenElement){await document.exitFullscreen();}else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();}}catch(e){$('fullscreenBtn').textContent='請用瀏覽器全螢幕';}});
+document.addEventListener('fullscreenchange',()=>{$('fullscreenBtn').textContent=document.fullscreenElement?'⤢ 離開全螢幕':'⛶ 全螢幕';});
+$('bloodWaterPotential').value=String(waterPotential);draw();
+})();</script></body></html>
