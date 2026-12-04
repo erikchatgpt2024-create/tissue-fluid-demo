@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="color-scheme" content="dark">
+  <title>組織液：形成、回流與淋巴系統｜互動教學模型</title>
+  <style>
+    :root {
+      --bg: #07111f;
+      --panel: rgba(15, 29, 48, .92);
+      --panel-2: rgba(20, 38, 61, .78);
+      --line: rgba(164, 194, 222, .18);
+      --text: #f5f9ff;
+      --muted: #a8bfd4;
+      --arterial: #ff6b68;
+      --venous: #638dff;
+      --water: #65dcff;
+      --solute: #f6bcff;
+      --protein: #ffd166;
+      --lymph: #76e6a5;
+      --warn: #ffb25b;
+      --danger: #ff6b85;
+      --ok: #71e0a3;
+      --shadow: 0 18px 52px rgba(0, 0, 0, .25);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; background: var(--bg); color: var(--text); }
+    body {
+      font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", system-ui, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(48, 105, 165, .24), transparent 32rem),
+        radial-gradient(circle at 90% 12%, rgba(53, 156, 125, .13), transparent 34rem),
+        linear-gradient(155deg, #06101d 0%, #091727 50%, #07111f 100%);
+      overflow-x: hidden;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .app { max-width: 1780px; margin: 0 auto; padding: clamp(14px, 2vw, 28px); }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      margin-bottom: 16px;
+    }
+    .eyebrow { margin: 0 0 5px; color: #89b7df; font-size: .82rem; font-weight: 800; letter-spacing: .12em; }
+    h1 { margin: 0; font-size: clamp(1.55rem, 2.7vw, 2.55rem); line-height: 1.08; letter-spacing: -.02em; }
+    .subtitle { margin: 7px 0 0; color: var(--muted); font-size: clamp(.94rem, 1.25vw, 1.08rem); }
+    .header-actions { display: flex; align-items: center; gap: 10px; flex: 0 0 auto; }
+    .btn {
+      min-height: 44px; padding: 10px 16px; border: 1px solid var(--line); border-radius: 12px;
+      background: rgba(27, 48, 74, .86); cursor: pointer; font-weight: 800;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .btn:hover { transform: translateY(-1px); background: rgba(41, 67, 98, .95); border-color: rgba(174, 211, 242, .36); }
+    .btn:focus-visible, .scenario:focus-visible, input:focus-visible { outline: 3px solid #a7e2ff; outline-offset: 3px; }
+    .btn.primary { background: #e8f6ff; color: #092039; border-color: transparent; }
+    .layout { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(330px, .82fr); gap: 16px; align-items: stretch; }
+    .stage-card, .controls, .readout, .teacher-note {
+      border: 1px solid var(--line); background: var(--panel); border-radius: 20px; box-shadow: var(--shadow);
+    }
+    .stage-card { min-width: 0; overflow: hidden; display: flex; flex-direction: column; }
+    .stage-head {
+      display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 12px;
+      padding: 14px 16px 10px; border-bottom: 1px solid var(--line);
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 8px 15px; color: var(--muted); font-size: .85rem; font-weight: 700; }
+    .legend span { display: inline-flex; align-items: center; gap: 7px; white-space: nowrap; }
+    .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; box-shadow: 0 0 0 3px rgba(255,255,255,.06); }
+    .dot.rbc { width: 15px; height: 9px; border-radius: 50%; background: var(--arterial); }
+    .dot.water { background: var(--water); }
+    .dot.solute { background: var(--solute); border-radius: 2px; transform: rotate(45deg) scale(.84); }
+    .dot.protein { background: var(--protein); }
+    .dot.lymph { background: var(--lymph); }
+    .mode-chip { padding: 7px 10px; border-radius: 999px; background: rgba(101, 220, 255, .1); color: #9eeaff; font-size: .8rem; font-weight: 850; white-space: nowrap; }
+    .canvas-wrap { position: relative; min-height: 470px; flex: 1; background: linear-gradient(180deg, rgba(8,19,33,.58), rgba(11,28,44,.72)); }
+    canvas { display: block; width: 100%; height: 100%; min-height: 470px; }
+    .stage-label { position: absolute; top: 14px; padding: 7px 10px; border-radius: 9px; font-weight: 900; font-size: clamp(.88rem, 1.15vw, 1rem); pointer-events: none; backdrop-filter: blur(7px); }
+    .stage-label.arterial { left: 16px; background: rgba(135, 35, 43, .7); color: #ffe4e1; }
+    .stage-label.venous { right: 16px; background: rgba(35, 71, 145, .72); color: #e5edff; }
+    .tissue-label { position: absolute; left: 50%; top: 13px; transform: translateX(-50%); color: #c2d9ec; font-weight: 800; font-size: .9rem; pointer-events: none; }
+    .pressure-overlay {
+      position: absolute; left: 50%; transform: translateX(-50%); width: max-content;
+      max-width: calc(100% - 16px); padding: 4px 8px; border-radius: 8px;
+      background: rgba(5, 17, 30, .88); color: #e6f3ff; text-align: center;
+      font-size: clamp(.8rem, 1.24vw, .97rem); font-weight: 750; line-height: 1.38;
+      font-variant-numeric: tabular-nums; pointer-events: none;
+    }
+    .pressure-overlay span { display: inline-block; }
+    .tissue-pressure { top: 62%; }
+    .tissue-pressure .plasma { display: block; color: #ffe4aa; }
+    .lymph-pressure { top: 80%; color: #c6f7d9; }
+    .canvas-hint {
+      padding: 8px 14px; background: rgba(4, 11, 20, .52);
+      border-top: 1px solid var(--line); color: #d8e8f5; font-size: .86rem; line-height: 1.42;
+    }
+    .controls { padding: 16px; display: flex; flex-direction: column; gap: 13px; }
+    .controls h2 { margin: 0; font-size: 1.15rem; }
+    .scenarios { display: grid; grid-template-columns: repeat(3, 1fr); gap: 7px; }
+    .scenario {
+      min-height: 42px; padding: 8px 7px; border: 1px solid var(--line); border-radius: 10px;
+      background: rgba(29, 49, 75, .74); color: #dceaf6; cursor: pointer; font-size: .79rem; font-weight: 800;
+    }
+    .scenario:hover { background: rgba(47, 76, 109, .9); }
+    .scenario.active { background: rgba(101, 220, 255, .16); border-color: rgba(101, 220, 255, .65); color: #b9f3ff; }
+    .sliders { display: grid; gap: 9px; }
+    .control { padding: 10px 11px; border-radius: 13px; background: var(--panel-2); border: 1px solid rgba(255,255,255,.06); }
+    .control-row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 8px; }
+    .control label { font-size: .9rem; font-weight: 800; }
+    .value { color: #bfefff; font-size: .9rem; font-weight: 900; font-variant-numeric: tabular-nums; white-space: nowrap; }
+    input[type="range"] { width: 100%; accent-color: #62d9f8; cursor: pointer; }
+    .range-labels { display: flex; justify-content: space-between; margin-top: 3px; color: #7997b1; font-size: .68rem; font-weight: 700; }
+    .mini-help { margin: 5px 0 0; color: #8ca8bf; font-size: .72rem; line-height: 1.35; }
+    .status-box {
+      display: grid; grid-template-columns: 1fr auto; gap: 8px 12px; align-items: center;
+      margin-top: auto; padding: 12px; border-radius: 14px; background: rgba(3, 12, 21, .48); border: 1px solid var(--line);
+    }
+    .status-box .title { color: var(--muted); font-size: .77rem; font-weight: 800; }
+    .status-box .big { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: baseline; gap: 10px; }
+    .status-box strong { font-size: 1.32rem; }
+    .status-box .trend { font-size: .82rem; font-weight: 900; }
+    .meter { grid-column: 1 / -1; height: 10px; border-radius: 999px; overflow: hidden; background: rgba(255,255,255,.08); }
+    .meter > div { height: 100%; width: 20%; border-radius: inherit; background: var(--ok); transition: width .35s ease, background .35s ease; }
+    .dashboard { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 12px; margin-top: 14px; }
+    .readout, .teacher-note { padding: 14px 15px; box-shadow: none; }
+    .readout h3, .teacher-note h3 { margin: 0 0 9px; color: #a9c6dd; font-size: .82rem; letter-spacing: .05em; }
+    .readout .net { display: flex; align-items: center; gap: 10px; }
+    .net-arrow { font-size: 1.65rem; font-weight: 900; line-height: 1; }
+    .net-main { font-weight: 900; font-size: clamp(1.03rem, 1.5vw, 1.24rem); }
+    .net-sub { margin-top: 4px; color: var(--muted); font-size: .78rem; line-height: 1.4; }
+    .teacher-note { background: linear-gradient(135deg, rgba(24,48,72,.95), rgba(19,55,61,.9)); }
+    .teacher-note p { margin: 0; color: #d7e6f1; line-height: 1.48; font-size: .88rem; }
+    .footer-note { display: flex; gap: 12px; align-items: flex-start; margin-top: 12px; padding: 11px 14px; color: #8fa9bf; font-size: .76rem; line-height: 1.45; }
+    .footer-note strong { color: #b7cde0; white-space: nowrap; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    @media (min-width: 1101px) {
+      .sliders { grid-template-columns: 1fr 1fr; gap: 7px; }
+      .control { padding: 8px 9px; }
+      .control-row { margin-bottom: 5px; }
+      .control:last-child { grid-column: 1 / -1; }
+    }
+    @media (max-width: 1100px) {
+      .layout { grid-template-columns: 1fr; }
+      .controls { display: grid; grid-template-columns: 1fr 1fr; }
+      .controls h2, .status-box { grid-column: 1 / -1; }
+      .scenarios { grid-template-columns: repeat(6, 1fr); grid-column: 1 / -1; }
+      .sliders { grid-column: 1 / -1; grid-template-columns: 1fr 1fr; }
+      .control:last-child { grid-column: 1 / -1; }
+      .canvas-wrap, canvas { min-height: 450px; }
+    }
+    @media (max-width: 760px) {
+      .app { padding: 12px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .header-actions { width: 100%; }
+      .header-actions .btn { flex: 1; }
+      .controls { display: flex; }
+      .scenarios { grid-template-columns: repeat(2, 1fr); }
+      .sliders { grid-template-columns: 1fr; }
+      .control:last-child { grid-column: auto; }
+      .dashboard { grid-template-columns: 1fr; }
+      .canvas-wrap, canvas { min-height: 430px; }
+      .footer-note { flex-direction: column; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">DSE 生物科 · 互動示範</p>
+        <h1>組織液：形成、回流與淋巴系統</h1>
+        <p class="subtitle">調節條件，觀察毛細血管兩端的淨流向與組織液積聚。</p>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="pauseBtn" type="button" aria-pressed="false">暫停動畫</button>
+        <button class="btn primary" id="resetBtn" type="button">重設正常狀態</button>
+      </div>
+    </header>
+
+    <section class="layout" aria-label="組織液互動模擬器">
+      <article class="stage-card">
+        <div class="stage-head">
+          <div class="legend" aria-label="粒子圖例">
+            <span><i class="dot rbc"></i>紅血球</span>
+            <span><i class="dot water"></i>水分子（示意）</span>
+            <span><i class="dot solute"></i>小分子（如葡萄糖）</span>
+            <span><i class="dot protein"></i>血漿蛋白質</span>
+            <span><i class="dot lymph"></i>淋巴流向</span>
+          </div>
+          <span class="mode-chip" id="modeChip">正常狀態</span>
+        </div>
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="simCanvas" role="img" aria-label="粉紫色菱形表示葡萄糖等小分子，可隨液體濾出、返回毛細血管，或進入毛細淋巴管。"></canvas>
+          <div class="stage-label arterial">動脈端</div>
+          <div class="tissue-label">組織空間</div>
+          <div class="stage-label venous">靜脈端</div>
+          <div class="pressure-overlay tissue-pressure" role="group" aria-label="血漿及組織液的壓力示意值">
+            <span class="plasma">血漿膠體滲透壓 <b id="plasmaOncotic">3.3 kPa</b></span>
+            <span>組織液流體靜壓 <b id="tissueHydrostatic">0.0 kPa</b></span>
+            <span>｜膠體滲透壓 <b id="tissueOncotic">0.3 kPa</b></span>
+          </div>
+          <div class="pressure-overlay lymph-pressure" role="group" aria-label="淋巴管入口壓力及回流能力">
+            <span>淋巴管入口流體靜壓 <b id="lymphHydrostatic">−0.2 kPa</b>（示意）</span>
+            <span>｜回流能力 <b id="lymphCapacityLabel">100%</b></span>
+          </div>
+        </div>
+        <div class="canvas-hint" id="canvasHint">小分子隨液體由動脈端濾出；部分由靜脈端回流，部分進入淋巴管。</div>
+      </article>
+
+      <aside class="controls" aria-label="模型控制">
+        <h2>即時調節</h2>
+        <div class="scenarios" aria-label="預設情境">
+          <button class="scenario active" type="button" data-scenario="normal">正常</button>
+          <button class="scenario" type="button" data-scenario="hypertension">血壓偏高</button>
+          <button class="scenario" type="button" data-scenario="lowProtein">低血漿蛋白</button>
+          <button class="scenario" type="button" data-scenario="blockage">淋巴阻塞</button>
+          <button class="scenario" type="button" data-scenario="inflammation">發炎／高透性</button>
+          <button class="scenario" type="button" data-scenario="custom">自訂</button>
+        </div>
+
+        <div class="sliders">
+          <div class="control">
+            <div class="control-row"><label for="pressure">毛細血管內流體靜壓</label><output class="value" id="pressureValue">4.6 kPa</output></div>
+            <input id="pressure" type="range" min="2.5" max="7" value="4.6" step="0.1">
+            <div class="range-labels"><span>較低</span><span>較高</span></div>
+          </div>
+          <div class="control">
+            <div class="control-row"><label for="plasmaProtein">血漿蛋白質濃度</label><output class="value" id="plasmaProteinValue">100%</output></div>
+            <input id="plasmaProtein" type="range" min="35" max="140" value="100" step="1">
+            <div class="range-labels"><span>較低</span><span>較高</span></div>
+          </div>
+          <div class="control">
+            <div class="control-row"><label for="lymphBlock">淋巴管阻塞</label><output class="value" id="lymphBlockValue">0%</output></div>
+            <input id="lymphBlock" type="range" min="0" max="100" value="0" step="1">
+            <div class="range-labels"><span>暢通</span><span>完全阻塞</span></div>
+          </div>
+          <div class="control">
+            <div class="control-row"><label for="permeability">毛細血管壁透性</label><output class="value" id="permeabilityValue">20%</output></div>
+            <input id="permeability" type="range" min="0" max="100" value="20" step="1">
+            <div class="range-labels"><span>較低</span><span>較高</span></div>
+          </div>
+          <div class="control">
+            <div class="control-row"><label for="tissueProtein">組織液蛋白質濃度</label><output class="value" id="tissueProteinValue">0.3 kPa</output></div>
+            <input id="tissueProtein" type="range" min="0" max="1.8" value="0.3" step="0.1">
+            <div class="range-labels"><span>較低</span><span>較高</span></div>
+            <p class="mini-help">以其產生的膠體滲透壓表示；高透性亦會額外造成蛋白滲漏。</p>
+          </div>
+        </div>
+
+        <div class="status-box" aria-live="polite">
+          <span class="title">組織液積聚程度</span><span class="trend" id="trendLabel">穩定</span>
+          <div class="big"><strong id="edemaLabel">低</strong><span id="edemaPercent">18%</span></div>
+          <div class="meter" aria-hidden="true"><div id="edemaMeter"></div></div>
+        </div>
+      </aside>
+    </section>
+
+    <section class="dashboard" aria-label="模型即時解讀">
+      <article class="readout">
+        <h3>動脈端 · 淨流向</h3>
+        <div class="net"><span class="net-arrow" id="arterialArrow">↓</span><div><div class="net-main" id="arterialMain">流出毛細血管</div><div class="net-sub" id="arterialSub">淨壓 +1.6 kPa</div></div></div>
+      </article>
+      <article class="readout">
+        <h3>靜脈端 · 淨流向</h3>
+        <div class="net"><span class="net-arrow" id="venousArrow">↑</span><div><div class="net-main" id="venousMain">返回毛細血管</div><div class="net-sub" id="venousSub">淨壓 −0.7 kPa</div></div></div>
+      </article>
+      <article class="teacher-note">
+        <h3>即時解讀</h3>
+        <p id="explanation">血壓在動脈端較高，把水分和小分子壓出；到靜脈端血壓下降，血漿蛋白質產生的膠體滲透壓相對較大，促進部分水分回流。</p>
+      </article>
+    </section>
+
+    <footer class="footer-note">
+      <strong>模型界線</strong>
+      <span>這是 DSE 課本層次的簡化模型。壓力均為教學示意；組織液流體靜壓固定為 0.0 kPa，作比較基準。淋巴管入口靜壓是液體進入時的固定示例，不隨阻塞滑桿改變；滑桿改變的是回流能力。未獨立計算淋巴的膠體滲透壓。粒子不代表實際數量或大小；小分子動畫不模擬擴散或細胞攝取。</span>
+    </footer>
+    <p class="sr-only" id="liveSummary" aria-live="polite"></p>
+  </main>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+      const controls = {
+        pressure: $('pressure'), plasmaProtein: $('plasmaProtein'), lymphBlock: $('lymphBlock'),
+        permeability: $('permeability'), tissueProtein: $('tissueProtein')
+      };
+      const normal = { pressure: 4.6, plasmaProtein: 100, lymphBlock: 0, permeability: 20, tissueProtein: 0.3 };
+      const scenarios = {
+        normal,
+        hypertension: { pressure: 6.2, plasmaProtein: 100, lymphBlock: 0, permeability: 20, tissueProtein: 0.3 },
+        lowProtein: { pressure: 4.6, plasmaProtein: 55, lymphBlock: 0, permeability: 20, tissueProtein: 0.3 },
+        blockage: { pressure: 4.6, plasmaProtein: 100, lymphBlock: 85, permeability: 20, tissueProtein: 0.7 },
+        inflammation: { pressure: 4.8, plasmaProtein: 100, lymphBlock: 10, permeability: 88, tissueProtein: 1.2 }
+      };
+      const scenarioNames = {
+        normal: '正常狀態', hypertension: '血壓偏高', lowProtein: '低血漿蛋白',
+        blockage: '淋巴管阻塞', inflammation: '發炎／高透性', custom: '自訂狀態'
+      };
+      const state = {
+        paused: false, activeScenario: 'normal', edema: 0.18, targetEdema: 0.18,
+        lastTime: performance.now(), particles: [], pulse: 0,
+        solutes: [], nextSolute: {}
+      };
+
+      function values() {
+        return Object.fromEntries(Object.entries(controls).map(([k, el]) => [k, Number(el.value)]));
+      }
+
+      function model(v = values()) {
+        const pArt = v.pressure;
+        const pVen = v.pressure * 0.5;
+        const pTissue = 0; // Fixed reference for this teaching model.
+        const pLymph = -0.2; // Illustrative inlet pressure during filling, relative to the reference.
+        const piPlasma = 3.3 * (v.plasmaProtein / 100);
+        const perm = v.permeability / 100;
+        const reflection = 0.98 - 0.58 * perm * perm;
+        const leakOncotic = 0.68 * perm * perm * (v.plasmaProtein / 100);
+        const piTissue = v.tissueProtein + leakOncotic;
+        const permeabilityFactor = 0.72 + 1.08 * perm;
+        const netAt = p => permeabilityFactor * ((p - pTissue) - reflection * (piPlasma - piTissue));
+        const netArt = netAt(pArt);
+        const netVen = netAt(pVen);
+        const sample = 16;
+        let outward = 0, inward = 0;
+        for (let i = 0; i < sample; i++) {
+          const x = i / (sample - 1);
+          const p = pArt * (1 - 0.5 * x);
+          const n = netAt(p);
+          if (n >= 0) outward += n; else inward += -n;
+        }
+        outward /= sample; inward /= sample;
+        const lymphCapacity = 0.72 * (1 - v.lymphBlock / 100);
+        const fluidLoad = Math.max(0, outward - inward * 0.8);
+        const imbalance = fluidLoad - lymphCapacity;
+        const targetEdema = clamp(0.12 + fluidLoad * 0.16 + Math.max(0, imbalance) * 0.30 + v.lymphBlock * .0022, 0.05, 1);
+        return { pArt, pVen, pTissue, pLymph, piPlasma, piTissue, netAt, netArt, netVen, outward, inward, lymphCapacity, fluidLoad, imbalance, targetEdema };
+      }
+
+      function clamp(n, a, b) { return Math.min(b, Math.max(a, n)); }
+      function signed(n) { return `${n >= 0 ? '+' : '−'}${Math.abs(n).toFixed(1)} kPa`; }
+      function pressureText(n) { return `${n < 0 ? '−' : ''}${Math.abs(n).toFixed(1)} kPa`; }
+
+      function flowLabel(net) {
+        if (net > .12) return { arrow: '↓', main: '流出毛細血管', color: '#65dcff' };
+        if (net < -.12) return { arrow: '↑', main: '返回毛細血管', color: '#76e6a5' };
+        return { arrow: '—', main: '接近平衡', color: '#c9d8e5' };
+      }
+
+      function explanationFor(v, m) {
+        const reasons = [];
+        if (v.pressure >= 5.5) reasons.push('較高血壓增強水分外濾');
+        if (v.plasmaProtein <= 75) reasons.push('血漿蛋白偏低，血漿膠體滲透壓下降，回流減少');
+        if (v.lymphBlock >= 45) reasons.push('淋巴回流受阻，未能有效帶走多餘組織液');
+        if (v.permeability >= 60) reasons.push('透性增加令水分更易通過，亦使部分蛋白滲到組織液，削弱蛋白的保留作用');
+        if (v.tissueProtein >= .9) reasons.push('組織液蛋白較多，產生向組織方向的膠體滲透效應');
+        if (!reasons.length) return '血壓在動脈端較高，把水分和小分子壓出；到靜脈端血壓下降，血漿蛋白質產生的膠體滲透壓相對較大，促進部分水分回流。';
+        const ending = m.imbalance > .25 ? '結果是組織液形成多於回流及淋巴帶走，積聚風險上升。' : '目前回流與淋巴引流仍能抵銷部分外濾。';
+        return `${reasons.join('；')}。${ending}`;
+      }
+
+      function updateUI(announce = false) {
+        const v = values(), m = model(v);
+        $('pressureValue').textContent = `${v.pressure.toFixed(1)} kPa`;
+        $('plasmaProteinValue').textContent = `${Math.round(v.plasmaProtein)}%`;
+        $('lymphBlockValue').textContent = `${Math.round(v.lymphBlock)}%`;
+        $('permeabilityValue').textContent = `${Math.round(v.permeability)}%`;
+        $('tissueProteinValue').textContent = `${v.tissueProtein.toFixed(1)} kPa`;
+        $('plasmaOncotic').textContent = pressureText(m.piPlasma);
+        $('tissueHydrostatic').textContent = pressureText(m.pTissue);
+        $('tissueOncotic').textContent = pressureText(m.piTissue);
+        $('lymphHydrostatic').textContent = pressureText(m.pLymph);
+        $('lymphCapacityLabel').textContent = `${100 - v.lymphBlock}%`;
+        state.targetEdema = m.targetEdema;
+        const art = flowLabel(m.netArt), ven = flowLabel(m.netVen);
+        $('arterialArrow').textContent = art.arrow; $('arterialArrow').style.color = art.color;
+        $('arterialMain').textContent = art.main; $('arterialSub').textContent = `淨壓 ${signed(m.netArt)}`;
+        $('venousArrow').textContent = ven.arrow; $('venousArrow').style.color = ven.color;
+        $('venousMain').textContent = ven.main; $('venousSub').textContent = `淨壓 ${signed(m.netVen)}`;
+        $('explanation').textContent = explanationFor(v, m);
+        $('modeChip').textContent = scenarioNames[state.activeScenario];
+        const paths = [];
+        if (m.netVen > .12) paths.push('小分子可隨液體由兩端濾出');
+        else if (m.netArt > .12) paths.push('小分子可隨液體由動脈端濾出');
+        if (m.netVen < -.12) paths.push('部分隨液體回到毛細血管靜脈端');
+        if (v.lymphBlock === 100) paths.push('淋巴完全阻塞，停止引流');
+        else if (v.lymphBlock > 0) paths.push('小分子仍可進入淋巴管，但引流減慢');
+        else paths.push('小分子也可隨組織液進入淋巴管，最終回到靜脈');
+        $('canvasHint').textContent = paths.join('；') + '。';
+        if (announce) $('liveSummary').textContent = `${scenarioNames[state.activeScenario]}。動脈端${art.main}，靜脈端${ven.main}。`;
+      }
+
+      function updateEdemaUI(m) {
+        const e = state.edema;
+        let label = '低', color = '#71e0a3';
+        if (e >= .72) { label = '高'; color = '#ff6b85'; }
+        else if (e >= .42) { label = '中等'; color = '#ffb25b'; }
+        $('edemaLabel').textContent = label;
+        $('edemaPercent').textContent = `${Math.round(e * 100)}%`;
+        $('edemaMeter').style.width = `${Math.max(4, e * 100)}%`;
+        $('edemaMeter').style.background = color;
+        const diff = state.targetEdema - e;
+        $('trendLabel').textContent = Math.abs(diff) < .025 ? '趨於穩定' : diff > 0 ? '正在增加' : '正在減少';
+        $('trendLabel').style.color = diff > .025 ? '#ffb25b' : diff < -.025 ? '#76e6a5' : '#b9cde0';
+      }
+
+      Object.values(controls).forEach(el => el.addEventListener('input', () => {
+        state.activeScenario = 'custom';
+        document.querySelectorAll('.scenario').forEach(b => b.classList.toggle('active', b.dataset.scenario === 'custom'));
+        updateUI(false);
+      }));
+
+      document.querySelectorAll('.scenario').forEach(btn => btn.addEventListener('click', () => {
+        const key = btn.dataset.scenario;
+        if (key === 'custom') return;
+        Object.entries(scenarios[key]).forEach(([k, val]) => controls[k].value = val);
+        state.activeScenario = key;
+        document.querySelectorAll('.scenario').forEach(b => b.classList.toggle('active', b === btn));
+        updateUI(true);
+      }));
+
+      $('resetBtn').addEventListener('click', () => {
+        Object.entries(normal).forEach(([k, val]) => controls[k].value = val);
+        state.activeScenario = 'normal'; state.edema = .18;
+        state.solutes = []; state.nextSolute = {};
+        document.querySelectorAll('.scenario').forEach(b => b.classList.toggle('active', b.dataset.scenario === 'normal'));
+        updateUI(true);
+      });
+      $('pauseBtn').addEventListener('click', () => {
+        state.paused = !state.paused;
+        $('pauseBtn').textContent = state.paused ? '繼續動畫' : '暫停動畫';
+        $('pauseBtn').setAttribute('aria-pressed', String(state.paused));
+      });
+
+      const canvas = $('simCanvas'), ctx = canvas.getContext('2d', { alpha: false });
+      let W = 0, H = 0, dpr = 1;
+      const rand = (a, b) => a + Math.random() * (b - a);
+
+      function resize() {
+        const rect = $('canvasWrap').getBoundingClientRect();
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        W = Math.max(320, rect.width); H = Math.max(380, rect.height);
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        seedParticles();
+      }
+
+      function seedParticles() {
+        const old = state.particles.length;
+        state.particles.length = 0;
+        const count = W < 600 ? 54 : 82;
+        for (let i = 0; i < count; i++) state.particles.push(makeParticle(i % 3 === 0 ? 'rbc' : i % 5 === 0 ? 'protein' : 'water'));
+        for (let i = 0; i < Math.max(8, Math.round(count * state.edema * .22)); i++) state.particles.push(makeParticle('tissueWater'));
+        if (old === 0) state.lastTime = performance.now();
+      }
+
+      function geometry() {
+        const left = W * .105, right = W * .895;
+        const y = H * .49, vesselH = Math.max(90, H * .22);
+        const lymphY = H * .76;
+        return { left, right, y, vesselH, top: y - vesselH / 2, bottom: y + vesselH / 2, lymphY };
+      }
+
+      function makeParticle(type) {
+        const g = geometry();
+        if (type === 'tissueWater' || type === 'tissueProtein') return { type, x: rand(g.left, g.right), y: Math.random() < .5 ? rand(H*.20, g.top-15) : rand(g.bottom+12, g.lymphY-15), vx: rand(-.12,.12), vy: rand(-.08,.08), phase: rand(0, Math.PI*2), size: type === 'tissueProtein' ? rand(3.2,4.6) : rand(2.3,4.1) };
+        return { type, x: rand(g.left, g.right), y: rand(g.top + 12, g.bottom - 12), vx: rand(.25,.62), vy: rand(-.08,.08), phase: rand(0, Math.PI*2), size: type === 'rbc' ? rand(6.5,9) : type === 'protein' ? rand(3.2,4.6) : rand(2.2,3.7), leaked: false };
+      }
+
+      function roundRectPath(x, y, w, h, r) {
+        const rr = Math.min(r, w/2, h/2); ctx.beginPath();
+        ctx.moveTo(x+rr,y); ctx.arcTo(x+w,y,x+w,y+h,rr); ctx.arcTo(x+w,y+h,x,y+h,rr);
+        ctx.arcTo(x,y+h,x,y,rr); ctx.arcTo(x,y,x+w,y,rr); ctx.closePath();
+      }
+
+      function drawBackground(g, m) {
+        const bg = ctx.createLinearGradient(0,0,0,H); bg.addColorStop(0,'#0a192a'); bg.addColorStop(1,'#0b2030');
+        ctx.fillStyle = bg; ctx.fillRect(0,0,W,H);
+        const haze = ctx.createRadialGradient(W*.5,H*.5,20,W*.5,H*.5,W*.55);
+        haze.addColorStop(0, `rgba(74, 152, 180, ${.06 + state.edema*.12})`); haze.addColorStop(1,'rgba(0,0,0,0)');
+        ctx.fillStyle = haze; ctx.fillRect(0,0,W,H);
+        ctx.strokeStyle = `rgba(113, 198, 220, ${.045 + state.edema*.07})`; ctx.lineWidth = 1;
+        for (let x=24; x<W; x+=52) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x+18,H); ctx.stroke(); }
+        for (let y=72; y<H; y+=48) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y+8); ctx.stroke(); }
+      }
+
+      function drawVessel(g, m) {
+        const grad = ctx.createLinearGradient(g.left,0,g.right,0); grad.addColorStop(0,'rgba(171,54,58,.85)'); grad.addColorStop(.53,'rgba(121,64,94,.78)'); grad.addColorStop(1,'rgba(48,84,165,.88)');
+        roundRectPath(g.left,g.top,g.right-g.left,g.vesselH, g.vesselH*.38); ctx.fillStyle = grad; ctx.fill();
+        ctx.strokeStyle='rgba(255,185,186,.35)'; ctx.lineWidth=3; ctx.stroke();
+        ctx.save(); ctx.setLineDash([5,7]); ctx.strokeStyle=`rgba(208,231,244,${.17 + values().permeability*.003})`; ctx.lineWidth=2;
+        ctx.beginPath(); ctx.moveTo(g.left+12,g.top); ctx.lineTo(g.right-12,g.top); ctx.moveTo(g.left+12,g.bottom); ctx.lineTo(g.right-12,g.bottom); ctx.stroke(); ctx.restore();
+        const labelY = g.y + 5;
+        ctx.font = `800 ${Math.max(13,Math.min(17,W/65))}px "Noto Sans TC", sans-serif`; ctx.textAlign='center'; ctx.fillStyle='rgba(255,255,255,.72)';
+        ctx.fillText('毛細血管', W*.5, labelY);
+        const xs = [g.left + (g.right-g.left)*.18, g.right - (g.right-g.left)*.18];
+        const nets = [m.netArt,m.netVen];
+        xs.forEach((x,i) => drawFluxArrow(x, nets[i], g));
+      }
+
+      function drawFluxArrow(x, net, g) {
+        const outward = net >= 0, mag = clamp(Math.abs(net)/3.8,.15,1);
+        const len = 28 + mag*32; const y0 = outward ? g.top-4 : g.top-len; const y1 = outward ? g.top-len : g.top-4;
+        ctx.save(); ctx.strokeStyle = outward ? '#65dcff' : '#76e6a5'; ctx.fillStyle=ctx.strokeStyle; ctx.lineWidth=3+mag*2; ctx.globalAlpha=.72+.2*Math.sin(state.pulse*3+x);
+        ctx.beginPath(); ctx.moveTo(x,y0); ctx.lineTo(x,y1); ctx.stroke();
+        const dir = y1 < y0 ? -1 : 1; ctx.beginPath(); ctx.moveTo(x,y1); ctx.lineTo(x-6,y1-dir*9); ctx.lineTo(x+6,y1-dir*9); ctx.closePath(); ctx.fill(); ctx.restore();
+      }
+
+      function lymphCurve(g) {
+        return [[g.left+35,g.lymphY], [W*.33,g.lymphY-22], [W*.64,g.lymphY+22], [g.right-25,g.lymphY-18]];
+      }
+
+      function lymphPoint(t, g) {
+        const [a,b,c,d] = lymphCurve(g), u = 1-t;
+        const at = i => u**3*a[i] + 3*u*u*t*b[i] + 3*u*t*t*c[i] + t**3*d[i];
+        return [at(0), at(1)];
+      }
+
+      function drawLymph(g, m) {
+        const block = values().lymphBlock / 100;
+        ctx.save(); ctx.lineCap='round'; ctx.lineJoin='round';
+        ctx.strokeStyle = block > .65 ? 'rgba(255,178,91,.38)' : 'rgba(74,211,143,.38)'; ctx.lineWidth=Math.max(18,H*.045);
+        const [a,b,c,d] = lymphCurve(g);
+        ctx.beginPath(); ctx.moveTo(...a); ctx.bezierCurveTo(...b,...c,...d); ctx.stroke();
+        ctx.strokeStyle = block > .65 ? '#ffb25b' : '#76e6a5'; ctx.lineWidth=3; ctx.setLineDash([10,9]); ctx.lineDashOffset=-state.pulse*18*(1-block);
+        ctx.stroke(); ctx.setLineDash([]);
+        ctx.textAlign='center';
+        if (block > .55) {
+          const bx=W*.72, by=g.lymphY-8; ctx.strokeStyle='#ffb25b'; ctx.lineWidth=8; ctx.beginPath(); ctx.moveTo(bx-5,by-13); ctx.lineTo(bx+8,by+13); ctx.stroke();
+          ctx.fillStyle='#ffd6a5'; ctx.font='900 13px "Noto Sans TC", sans-serif'; ctx.fillText('阻塞',bx,by-25);
+        }
+        ctx.restore();
+      }
+
+      function drawPressureBadges(g, m) {
+        const badge = (x,title,p,net,color) => {
+          const w=Math.min(178,W*.25), h=60, y=H*.11;
+          roundRectPath(x-w/2,y,w,h,12); ctx.fillStyle='rgba(4,14,25,.82)'; ctx.fill(); ctx.strokeStyle='rgba(255,255,255,.12)'; ctx.lineWidth=1; ctx.stroke();
+          ctx.textAlign='center'; ctx.fillStyle=color; ctx.font='900 13px "Noto Sans TC",sans-serif'; ctx.fillText(title,x,y+20);
+          ctx.fillStyle='#f4f8fc'; ctx.font='800 12px "Noto Sans TC",sans-serif';
+          ctx.fillText(`流體靜壓 ${pressureText(p)}`,x,y+37,w-8);
+          ctx.fillText(`淨壓 ${signed(net)}`,x,y+53,w-8);
+        };
+        badge(g.left+(g.right-g.left)*.18,'動脈端',m.pArt,m.netArt,'#ff8b88');
+        badge(g.right-(g.right-g.left)*.18,'靜脈端',m.pVen,m.netVen,'#83a5ff');
+      }
+
+      function updateParticles(dt, g, m) {
+        const v=values(), speed=dt/16.67, maxTissue=Math.round(10+state.edema*(W<600?28:50));
+        const tissueCount=state.particles.filter(p=>p.type==='tissueWater').length;
+        const tissueProteinCount=state.particles.filter(p=>p.type==='tissueProtein').length;
+        const targetTissueProtein=Math.round(v.tissueProtein*5 + Math.max(0,v.permeability-45)*.08);
+        const proteinCount=state.particles.filter(p=>p.type==='protein').length;
+        const targetProtein=Math.round(7+v.plasmaProtein*.09);
+        if (tissueCount<maxTissue && Math.random()<.08*speed) state.particles.push(makeParticle('tissueWater'));
+        if (tissueCount>maxTissue) {
+          const idx=state.particles.findIndex(p=>p.type==='tissueWater'); if(idx>=0) state.particles.splice(idx,1);
+        }
+        if (tissueProteinCount<targetTissueProtein && Math.random()<.035*speed) state.particles.push(makeParticle('tissueProtein'));
+        if (tissueProteinCount>targetTissueProtein+2 && Math.random()<.025*speed) {
+          const idx=state.particles.findIndex(p=>p.type==='tissueProtein'); if(idx>=0) state.particles.splice(idx,1);
+        }
+        if (proteinCount<targetProtein && Math.random()<.08*speed) state.particles.push(makeParticle('protein'));
+        if (proteinCount>targetProtein && Math.random()<.06*speed) {
+          const idx=state.particles.findIndex(p=>p.type==='protein'); if(idx>=0) state.particles.splice(idx,1);
+        }
+        for (const p of state.particles) {
+          p.phase += .018*speed;
+          if (p.type==='tissueWater' || p.type==='tissueProtein') {
+            p.x += (p.vx+Math.sin(p.phase)*.05)*speed; p.y += (p.vy+Math.cos(p.phase*.8)*.035)*speed;
+            if (p.x<g.left) p.x=g.right; if(p.x>g.right) p.x=g.left;
+            if (p.y>g.bottom && p.y<g.lymphY && Math.random()<m.lymphCapacity*.0018*speed) p.y += .22*speed;
+            if (p.y>g.lymphY-8) { p.x+=.55*(1-v.lymphBlock/100)*speed; p.y=g.lymphY+Math.sin(p.phase)*5; if(p.x>g.right) Object.assign(p,makeParticle(p.type==='tissueProtein'?'protein':'tissueWater')); }
+            const topZone = p.y<g.top;
+            if(topZone && p.y<78) p.vy=Math.abs(p.vy); if(!topZone && p.y>g.lymphY+7) p.y=g.lymphY-15;
+          } else {
+            p.x += p.vx*speed; p.y += (p.vy+Math.sin(p.phase)*.035)*speed;
+            if(p.x>g.right-6) { const n=makeParticle(p.type); p.x=g.left+6; p.y=n.y; p.leaked=false; }
+            p.y=clamp(p.y,g.top+9,g.bottom-9);
+            if (p.type==='water') {
+              const xRatio=clamp((p.x-g.left)/(g.right-g.left),0,1); const localP=m.pArt*(1-.5*xRatio); const localNet=m.netAt(localP);
+              if(Math.random()<Math.abs(localNet)*.00032*speed) {
+                if(localNet>0) { p.type='tissueWater'; p.y=Math.random()<.58?g.top-5:g.bottom+5; p.vx=rand(-.12,.12); p.vy=p.y<g.top?rand(-.18,-.06):rand(.05,.13); }
+              }
+            } else if(p.type==='protein' && v.permeability>45 && Math.random()<Math.pow(v.permeability/100,3)*.00075*speed) {
+              p.type='tissueProtein'; p.leaked=true; p.y=g.top-4; p.vx=rand(-.05,.08); p.vy=rand(-.12,-.04);
+            }
+          }
+        }
+      }
+
+      function drawParticles(g) {
+        for(const p of state.particles) {
+          ctx.save();
+          if(p.type==='rbc') {
+            ctx.translate(p.x,p.y); ctx.rotate(Math.sin(p.phase)*.18); ctx.scale(1.4,.7);
+            ctx.fillStyle='#ff716e'; ctx.shadowColor='rgba(255,70,70,.45)'; ctx.shadowBlur=7; ctx.beginPath(); ctx.arc(0,0,p.size,0,Math.PI*2); ctx.fill();
+            ctx.fillStyle='rgba(121,27,36,.55)'; ctx.beginPath(); ctx.arc(0,0,p.size*.38,0,Math.PI*2); ctx.fill();
+          } else {
+            const isProtein=p.type==='protein' || p.type==='tissueProtein'; ctx.fillStyle=isProtein?'#ffd166':'#65dcff'; ctx.shadowColor=isProtein?'rgba(255,209,102,.45)':'rgba(101,220,255,.55)'; ctx.shadowBlur=7;
+            if(isProtein) { ctx.translate(p.x,p.y); ctx.rotate(p.phase); ctx.beginPath(); for(let i=0;i<6;i++){ const a=i*Math.PI/3; const x=Math.cos(a)*p.size,y=Math.sin(a)*p.size; i?ctx.lineTo(x,y):ctx.moveTo(x,y);} ctx.closePath(); ctx.fill(); }
+            else { ctx.beginPath(); ctx.arc(p.x,p.y,p.size,0,Math.PI*2); ctx.fill(); }
+          }
+          ctx.restore();
+        }
+      }
+
+      // Illustrative routes for solutes carried with fluid, not diffusion, cell uptake or proportions.
+      function updateSolutes(dt, m) {
+        const openness = 1 - values().lymphBlock / 100;
+        const routes = {
+          arterialOut: m.netArt > .12 ? clamp(960-m.netArt*100,410,960) : 0,
+          venousOut: m.netVen > .12 ? clamp(960-m.netVen*100,410,960) : 0,
+          venousIn: m.netVen < -.12 ? clamp(1150+m.netVen*160,620,1150) : 0,
+          lymph: openness > 0 ? 1400 / openness : 0
+        };
+        state.solutes = state.solutes.filter(s => routes[s.route] || s.age >= (s.route === 'lymph' ? 1050 : 930));
+        for (const s of state.solutes) {
+          const advance = s.route === 'lymph' ? dt * (s.age < 1050 ? Math.max(.28, openness) : openness) : dt;
+          s.age += advance;
+        }
+        state.solutes = state.solutes.filter(s => s.age < (s.route === 'lymph' ? 4550 : 3000));
+        for (const [route, interval] of Object.entries(routes)) {
+          if (!interval) { state.nextSolute[route] = 0; continue; }
+          const remaining = Math.min(state.nextSolute[route] ?? 0, interval) - dt;
+          if (remaining > 0) { state.nextSolute[route] = remaining; continue; }
+          state.solutes.push({ route, age: 0, offset: rand(-.027, .027), drift: rand(-13, 18) });
+          state.nextSolute[route] = interval;
+        }
+      }
+
+      function drawSolutes(g) {
+        const width = g.right - g.left;
+        for (const s of state.solutes) {
+          const crossing = (s.age - 930) / 1000;
+          let x, y, fade = (3000-s.age)/650;
+          if (s.route === 'venousIn') {
+            x = g.left + width * (.816+s.offset*.65) + Math.max(0, crossing)*Math.min(25,width*.035);
+            x = Math.min(x, g.right-16);
+            y = g.top + (crossing < 0 ? crossing*48 : 40*(1-Math.exp(-crossing*1.5)));
+          } else if (s.route === 'lymph') {
+            if (s.age < 1050) {
+              const [entryX, entryY] = lymphPoint(.19 + s.offset, g);
+              const t = s.age / 1050;
+              x = entryX - (1-t)*14;
+              y = (g.bottom+10)*(1-t) + entryY*t;
+            } else {
+              const start = .19 + s.offset;
+              [x,y] = lymphPoint(start + (1-start)*(s.age-1050)/3500, g);
+            }
+            fade = (4550-s.age)/420;
+          } else {
+            x = g.left + width * ((s.route === 'arterialOut' ? .24 : .76) + s.offset)
+              - Math.max(0, -crossing)*19 + Math.max(0, crossing)*s.drift;
+            y = g.top - (crossing < 0 ? crossing*35 : 57*(1-Math.exp(-crossing*1.3)));
+          }
+          ctx.save();
+          ctx.globalAlpha = clamp(fade, 0, 1);
+          ctx.fillStyle = '#f6bcff';
+          ctx.strokeStyle = '#4f225f';
+          ctx.lineWidth = 1.3;
+          ctx.shadowColor = '#eeb0ff';
+          ctx.shadowBlur = 8;
+          ctx.beginPath(); ctx.moveTo(x, y-6); ctx.lineTo(x+6, y);
+          ctx.lineTo(x, y+6); ctx.lineTo(x-6, y); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      function frame(now) {
+        const dt=clamp(now-state.lastTime,0,40); state.lastTime=now;
+        const m=model(), g=geometry();
+        if(!state.paused) {
+          state.pulse += dt/1000;
+          state.edema += (state.targetEdema-state.edema)*Math.min(.025,dt*.0005);
+          updateParticles(dt,g,m);
+          updateSolutes(dt,m);
+        }
+        drawBackground(g,m); drawVessel(g,m); drawLymph(g,m); drawParticles(g); drawSolutes(g); drawPressureBadges(g,m); updateEdemaUI(m);
+        requestAnimationFrame(frame);
+      }
+
+      const ro = new ResizeObserver(resize); ro.observe($('canvasWrap'));
+      window.addEventListener('keydown', e => { if(e.code==='Space' && e.target.tagName!=='INPUT' && e.target.tagName!=='BUTTON'){ e.preventDefault(); $('pauseBtn').click(); } });
+      updateUI(); resize(); requestAnimationFrame(frame);
+    })();
+  </script>
+</body>
+</html>
